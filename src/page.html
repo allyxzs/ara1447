@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ARA 1447 — Solar System Scale Model</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#0c0a06;color:#fff7e6}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 18px 48px}
+header{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:flex-start}
+h1{font-size:clamp(30px,5vw,52px);margin:4px 0}.tag{color:#d6c49a;max-width:640px}
+.kicker{color:#fbbf24;font-weight:700;letter-spacing:.14em}
+.langs{display:flex;gap:8px}.langs button{border:1px solid #57451c;background:#1d180c;color:#fde68a;border-radius:999px;padding:9px 16px;cursor:pointer;font-weight:700}
+.langs button.on{background:#fbbf24;color:#2a1d02}
+.panel{background:linear-gradient(160deg,rgba(251,191,36,.12),rgba(29,24,12,.94));border:1px solid #57451c;border-radius:26px;padding:24px;margin-top:24px;backdrop-filter:blur(8px)}
+.controls{display:flex;flex-wrap:wrap;gap:18px;align-items:center}
+.controls label{color:#d6c49a;font-weight:650}input[type=range]{width:min(420px,80vw);accent-color:#fbbf24}
+.big{font-size:44px;font-weight:800;color:#fbbf24}
+.pills{display:flex;gap:8px}.pills button{border:1px solid #57451c;background:#1d180c;color:#fde68a;border-radius:999px;padding:8px 16px;cursor:pointer;font-weight:700}
+.pills button.on{background:#fbbf24;color:#2a1d02}
+.ruler{position:relative;height:190px;margin:34px 8px 8px;border-bottom:4px solid #fbbf24;
+background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 1px),rgba(251,191,36,.35) calc(10% - 1px) 10%)}
+.marker{position:absolute;bottom:0;transform:translateX(-50%);text-align:center;width:90px}
+.marker .dot{border-radius:50%;margin:0 auto;box-shadow:inset -6px -5px 0 rgba(0,0,0,.35)}
+.marker .stem{width:2px;height:44px;background:#8a743f;margin:4px auto}
+.marker .nm{font-weight:750;font-size:14px}.marker .ds{color:#d6c49a;font-size:12px}
+table{width:100%;border-collapse:collapse;margin-top:18px}th,td{padding:10px 8px;text-align:right;border-bottom:1px solid #3a2f16}
+th:first-child,td:first-child{text-align:left}th{color:#d6c49a}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-top:20px}
+.stat{background:#171207;border:1px solid #57451c;border-radius:20px;padding:18px}.stat b{display:block;font-size:30px;color:#fbbf24}
+.stat span{color:#d6c49a;font-size:14px}.note{color:#b8a67e;font-size:14px;margin-top:18px}
+.scroll{overflow-x:auto}
+</style></head><body><div class="wrap">
+<header><div><div class="kicker">ARA 1447 · 127.0.0.1:14470</div>
+<h1 data-i18n="title"></h1><p class="tag" data-i18n="tagline"></p></div>
+<nav class="langs"><button data-lang="en">EN</button><button data-lang="pt">PT</button><button data-lang="es">ES</button></nav></header>
+<section class="panel">
+<div class="controls"><label><span data-i18n="sunSize"></span><br>
+<input type="range" id="sun" min="10" max="300" step="5" value="100"></label>
+<div class="big" id="sunVal">100 cm</div>
+<div class="pills"><button id="trueBtn" class="on" data-i18n="trueScale"></button>
+<button id="logBtn" data-i18n="logScale"></button></div></div>
+<div class="ruler" id="ruler"></div>
+<div class="stats" id="stats"></div>
+<div class="scroll"><table><thead><tr>
+<th data-i18n="planet"></th><th data-i18n="modelSize"></th><th data-i18n="distance"></th><th data-i18n="walkPrev"></th>
+</tr></thead><tbody id="rows"></tbody></table></div>
+<p class="note" data-i18n="limits"></p></section>
+</div><script>
+const I18N={
+"en":{"title":"Solar System Scale Model","tagline":"A true-scale Solar System you can walk: pick a Sun size, get every planet size and walking distance.","sunSize":"Sun diameter in the model","trueScale":"True scale","logScale":"Log view","planet":"Planet","modelSize":"Model diameter","distance":"Distance from Sun","walkPrev":"Walk from previous","scale":"Scale","totalWalk":"Total walk to Neptune","earthSize":"Earth in the model","limits":"Mean orbital radii and diameters; real positions change daily. A teaching model, not an ephemeris. Notice how empty true scale is: the inner planets huddle by the Sun."},
+"pt":{"title":"Sistema Solar em Escala","tagline":"Um Sistema Solar em escala real para caminhar: escolha o tamanho do Sol e receba o tamanho e a distância de cada planeta.","sunSize":"Diâmetro do Sol no modelo","trueScale":"Escala real","logScale":"Visão log","planet":"Planeta","modelSize":"Diâmetro no modelo","distance":"Distância do Sol","walkPrev":"Caminhada do anterior","scale":"Escala","totalWalk":"Caminhada total até Netuno","earthSize":"Terra no modelo","limits":"Raios orbitais e diâmetros médios; as posições reais mudam todo dia. Modelo didático, não efeméride. Repare como a escala real é vazia: os planetas internos se apertam perto do Sol."},
+"es":{"title":"Sistema Solar a Escala","tagline":"Un Sistema Solar a escala real para caminar: elige el tamaño del Sol y obtén el tamaño y la distancia de cada planeta.","sunSize":"Diámetro del Sol en el modelo","trueScale":"Escala real","logScale":"Vista log","planet":"Planeta","modelSize":"Diámetro en el modelo","distance":"Distancia al Sol","walkPrev":"Caminata desde el anterior","scale":"Escala","totalWalk":"Caminata total hasta Neptuno","earthSize":"Tierra en el modelo","limits":"Radios orbitales y diámetros medios; las posiciones reales cambian a diario. Modelo didáctico, no efeméride. Fíjate en lo vacío que es la escala real: los planetas interiores se agrupan junto al Sol."}};
+let lang=localStorage.getItem("ara1447-lang")||"en"; if(!I18N[lang])lang="en";
+let data=null, logView=false;
+const t=k=>I18N[lang][k]||k;
+function fmtM(m){return m>=1000?(m/1000).toFixed(2)+" km":m.toFixed(1)+" m"}
+function applyLang(){document.documentElement.lang=lang==="pt"?"pt-BR":lang;
+ document.querySelectorAll("[data-i18n]").forEach(e=>e.textContent=t(e.dataset.i18n));
+ document.querySelectorAll(".langs button").forEach(b=>b.classList.toggle("on",b.dataset.lang===lang));
+ localStorage.setItem("ara1447-lang",lang); if(data)render();}
+document.querySelectorAll(".langs button").forEach(b=>b.onclick=()=>{lang=b.dataset.lang;applyLang();});
+function render(){const max=data.total_walk_m, ruler=document.getElementById("ruler");ruler.innerHTML="";
+ data.planets.forEach((p,i)=>{const frac=logView?Math.log10(p.model_distance_m+1)/Math.log10(max+1):p.model_distance_m/max;
+  const d=document.createElement("div");d.className="marker";d.style.left=(frac*100)+"%";
+  const size=Math.max(8,Math.min(54,p.model_diameter_cm*2.2));
+  d.innerHTML=`<div class="nm">${p.name}</div><div class="ds">${fmtM(p.model_distance_m)}</div>
+   <div class="dot" style="width:${size}px;height:${size}px;background:${p.color}"></div><div class="stem"></div>`;
+  ruler.appendChild(d);});
+ const earth=data.planets.find(p=>p.name==="Earth");
+ document.getElementById("stats").innerHTML=
+  [[t("scale"),"1 : "+data.scale_denominator.toExponential(2)],[t("totalWalk"),fmtM(data.total_walk_m)],
+   [t("earthSize"),earth.model_diameter_cm.toFixed(2)+" cm"]]
+  .map(([k,v])=>`<div class="stat"><span>${k}</span><b>${v}</b></div>`).join("");
+ document.getElementById("rows").innerHTML=data.planets.map(p=>
+  `<tr><td>${p.name}</td><td>${p.model_diameter_cm.toFixed(2)} cm</td><td>${fmtM(p.model_distance_m)}</td><td>${fmtM(p.walk_from_previous_m)}</td></tr>`).join("");}
+async function load(){const cm=+document.getElementById("sun").value;
+ document.getElementById("sunVal").textContent=cm+" cm";
+ const r=await fetch("/api/model",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({sun_diameter_cm:cm})});
+ data=await r.json();render();}
+document.getElementById("sun").oninput=load;
+document.getElementById("trueBtn").onclick=()=>{logView=false;document.getElementById("trueBtn").classList.add("on");document.getElementById("logBtn").classList.remove("on");render();};
+document.getElementById("logBtn").onclick=()=>{logView=true;document.getElementById("logBtn").classList.add("on");document.getElementById("trueBtn").classList.remove("on");render();};
+fetch("/api/demo").then(r=>r.json()).then(d=>{data=d;applyLang();});
+applyLang();
+</script></body></html>
