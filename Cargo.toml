@@ -1,0 +1,8 @@
+[package]
+name = "ara1447"
+version = "1.0.0"
+edition = "2021"
+description = "ARA 1447 — Solar System Scale Model: true-scale model builder for classrooms"
+license = "MIT"
+
+[dependencies]
